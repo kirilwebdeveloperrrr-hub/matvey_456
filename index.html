@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Friend Camp — Моя история</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --card: rgba(15, 27, 51, 0.78);
+      --border: rgba(148, 197, 255, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #34d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #162a52 0%, var(--bg-dark) 55%, #04070f 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    header { text-align: center; margin-bottom: 28px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 70%, #fdba74 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 640px; margin: 0 auto; }
+
+    .days-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 26px 0; }
+
+    .day-btn {
+      background: rgba(15, 27, 51, 0.75);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .day-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.5); }
+    .day-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(251, 146, 60, 0.22));
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero { position: relative; height: 210px; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .hero svg { width: 100%; height: 100%; display: block; }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7, 13, 25, 0.92) 0%, rgba(7, 13, 25, 0.15) 70%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 28px;
+    }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(7, 13, 25, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-title { font-size: clamp(22px, 3.5vw, 30px); font-weight: 800; }
+    .card-body { padding: 28px; }
+    .story-text { font-size: 16px; color: #e2e8f0; margin-bottom: 20px; white-space: pre-line; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag {
+      font-size: 13px;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 5px 12px;
+      border-radius: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .media-item {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--border);
+      background: #050a14;
+    }
+
+    .media-item img,
+    .media-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .media-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .media-btn:hover { background: var(--accent); color: #050a14; }
+
+    .media-name {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #e2e8f0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .empty-gallery {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .editor-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+    .editor-box input, .editor-box textarea {
+      width: 100%;
+      background: rgba(7, 13, 25, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+    }
+    .editor-box textarea { min-height: 130px; resize: vertical; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-msg { color: var(--success); font-size: 13px; font-weight: 600; margin-left: 10px; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-group { display: flex; gap: 10px; }
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Модальне вікно перегляду */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { position: relative; max-width: 960px; width: 100%; max-height: 90vh; }
+    .lightbox img, .lightbox video {
+      width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 16px;
+      background: #000;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -44px;
+      right: 0;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="badge">🏔️ Зимний лагерь • IT Friend</div>
+      <h1>Моё путешествие: Дни 1–5</h1>
+      <p class="subtitle">Натисни «+ Додати фото / відео», щоб обрати всі файли одразу — вони відкриються миттєво, без помилок пам'яті. Клік по «⤢» відкриває на весь екран.</p>
+    </header>
+
+    <nav class="days-nav" id="days-nav"></nav>
+    <main id="card-container"></main>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <button class="lightbox-close" onclick="closeLightbox()">Закрити ✕</button>
+      <div id="lightbox-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const defaultDays = [
+      {
+        id: 1,
+        label: "День 1",
+        title: "Приезд в лагерь IT Friend",
+        weather: "🌙 Вечер • -3°C",
+        activity: "🎮 Игры с друзьями",
+        text: "Я приехал в лагерь IT Friend с друзьями, и мне с первого дня тут очень понравилось!\n\nМы приехали уже вечером, сначала вкусно поели с дороги, а потом весь вечер играли в разные игры и знакомились поближе.",
+        tags: ["#ITFriend", "#Приезд", "#ВкусныйУжин", "#Игры"],
+        sky: ["#0b132b", "#1c2541", "#3a506b"],
+        editable: false
+      },
+      {
+        id: 2,
+        label: "День 2",
+        title: "Первый раз на лыжах и инструктор",
+        weather: "❄️ Снег • -5°C",
+        activity: "⛷️ Обучение",
+        text: "Утром мы проснулись, пошли на зарядку и позавтракали. После этого поехали кататься на лыжах!\n\nЯ пошёл на лыжи первый раз, поэтому сначала не умел кататься. Решил взять инструктора — и он меня научил! После лыж мы вернулись, поели, и нам разрешили сходить в магазин.",
+        tags: ["#Зарядка", "#ПервыйРазНаЛыжах", "#Инструктор", "#Магазин"],
+        sky: ["#0f172a", "#1e3a5f", "#38bdf8"],
+        editable: false
+      },
+      {
+        id: 3,
+        label: "День 3",
+        title: "Самая большая горка, IT и английский",
+        weather: "☀️ Солнце • -4°C",
+        activity: "💻 IT + Английский",
+        text: "Мы снова пошли на лыжи. Из-за того, что я уже научился кататься, мне очень понравилось, и я пошёл с другом на самую большую горку!\n\nКогда вернулись — поели, потом сходили на занятия по IT и английскому, а после поиграли в разные игры и отлично провели время.",
+        tags: ["#БольшаяГорка", "#Лыжи", "#IT", "#Английский", "#Друзья"],
+        sky: ["#10203a", "#1d4e89", "#f97316"],
+        editable: false
+      },
+      {
+        id: 4,
+        label: "День 4",
+        title: "Поход в горы и снова на склон",
+        weather: "⛅ Облачно • -2°C",
+        activity: "🥾 Горы + Лыжи",
+        text: "В четвёртый день мы поели и с друзьями пошли в горы — виды просто супер!\n\nПосле прогулки по горам зашли в магазин, а потом ещё снова пошли кататься на лыжах. Короче, день прошёл максимально круто, мне очень понравилось!",
+        tags: ["#ПоходВГоры", "#Магазин", "#СноваНаЛыжи", "#ТопДень"],
+        sky: ["#0c192c", "#2c3e6b", "#fb923c"],
+        editable: false
+      },
+      {
+        id: 5,
+        label: "День 5",
+        title: "Финал поездки (допиши сам!)",
+        weather: "✨ Финальный день",
+        activity: "📝 Твои заметки",
+        text: "",
+        tags: ["#Финал", "#Воспоминания", "#ITFriend"],
+        sky: ["#0f172a", "#312e81", "#0ea5e9"],
+        editable: true
+      }
+    ];
+
+    // Реальні імена файлів, які ти прикріпив (працюють, якщо сайт запущений через локальний сервер поруч із файлами)
+    const presetFilesByDay = {
+      2: [
+        { type: "image", src: "photo_5296634041610220219_y.jpg", name: "photo_5296634041610220219_y.jpg" },
+        { type: "video", src: "IMG_0397.mp4", name: "IMG_0397.mp4" }
+      ],
+      3: [
+        { type: "video", src: "IMG_0396.mp4", name: "IMG_0396.mp4" },
+        { type: "video", src: "round_25-12-2026_20-32-43.mp4", name: "round_25-12-2026_20-32-43.mp4" }
+      ],
+      4: [
+        { type: "video", src: "round_25-12-2026_20-32-43 (1).mp4", name: "round_25-12-2026_20-32-43 (1).mp4" },
+        { type: "video", src: "round_25-12-2026_20-32-43 (2).mp4", name: "round_25-12-2026_20-32-43 (2).mp4" }
+      ]
+    };
+
+    let currentDay = 2;
+    let savedDay5 = JSON.parse(localStorage.getItem("itfriend_day5") || "null");
+    const sessionMediaByDay = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    const hiddenPresets = JSON.parse(localStorage.getItem("itfriend_hidden_presets") || "{}");
+
+    function getDayMedia(dayId) {
+      const hidden = hiddenPresets[dayId] || [];
+      const presets = (presetFilesByDay[dayId] || [])
+        .map((item, idx) => ({ ...item, id: `preset-${dayId}-${idx}`, isPreset: true }))
+        .filter(item => !hidden.includes(item.name));
+      const uploaded = sessionMediaByDay[dayId] || [];
+      return [...presets, ...uploaded];
+    }
+
+    function getHeroSVG(colors) {
+      return `
+        <svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${colors[0]}"/>
+              <stop offset="60%" stop-color="${colors[1]}"/>
+              <stop offset="100%" stop-color="${colors[2]}"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="260" fill="url(#sky)"/>
+          <circle cx="960" cy="70" r="34" fill="#fef3c7" opacity="0.85"/>
+          <path d="M0 260 L180 120 L340 210 L520 85 L710 190 L900 105 L1080 185 L1200 130 L1200 260 Z" fill="#0b1526" opacity="0.65"/>
+          <path d="M0 260 L140 165 L280 220 L460 125 L640 215 L830 140 L1020 210 L1200 155 L1200 260 Z" fill="#070d19"/>
+        </svg>
+      `;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("days-nav");
+      nav.innerHTML = defaultDays.map(d => `
+        <button class="day-btn ${d.id === currentDay ? 'active' : ''}" onclick="selectDay(${d.id})">
+          ${d.label}
+        </button>
+      `).join("");
+    }
+
+    function renderCard() {
+      const day = defaultDays.find(d => d.id === currentDay);
+      const container = document.getElementById("card-container");
+      const dayMedia = getDayMedia(day.id);
+
+      const displayTitle = (day.editable && savedDay5?.title) ? savedDay5.title : day.title;
+      const displayText = (day.editable && savedDay5?.text) ? savedDay5.text : day.text;
+
+      container.innerHTML = `
+        <article class="card">
+          <div class="hero">
+            ${getHeroSVG(day.sky)}
+            <div class="hero-overlay">
+              <div class="meta-row">
+                <span class="pill">${day.label}</span>
+                <span class="pill">${day.weather}</span>
+                <span class="pill">${day.activity}</span>
+              </div>
+              <h2 class="hero-title">${escapeHtml(displayTitle)}</h2>
+            </div>
+          </div>
+
+          <div class="card-body">
+            ${day.editable ? `
+              <div class="editor-box">
+                <input id="day5-title" type="text" value="${escapeHtml(displayTitle)}" />
+                <textarea id="day5-text" placeholder="Напиши, как прошёл 5-й день...">${escapeHtml(displayText)}</textarea>
+                <div>
+                  <button class="btn-primary" onclick="saveDay5()">💾 Сохранить День 5</button>
+                  <span id="saved-msg" class="saved-msg"></span>
+                </div>
+              </div>
+            ` : `
+              <p class="story-text">${escapeHtml(displayText)}</p>
+            `}
+
+            <div class="tags">
+              ${day.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+            </div>
+
+            <div class="section-title">
+              <span>📸 Фото и видео этого дня (${dayMedia.length})</span>
+              <label class="upload-btn">
+                + Додати фото / відео
+                <input type="file" accept="image/*,video/*" multiple hidden onchange="addMedia(event, ${day.id})" />
+              </label>
+            </div>
+
+            ${dayMedia.length > 0 ? `
+              <div class="gallery">
+                ${dayMedia.map((item, i) => `
+                  <div class="media-item">
+                    ${item.type === "video"
+                      ? `<video src="${item.src}" controls playsinline preload="metadata" onerror="handleMediaError(this, ${day.id}, '${escapeHtml(item.name)}')"></video>`
+                      : `<img src="${item.src}" alt="${escapeHtml(item.name)}" onerror="handleMediaError(this, ${day.id}, '${escapeHtml(item.name)}')" />`
+                    }
+                    <div class="media-actions">
+                      <button class="media-btn" onclick="openLightbox(${day.id}, ${i})" title="На весь экран">⤢</button>
+                      <button class="media-btn" onclick="removeMedia(${day.id}, '${escapeHtml(item.id)}', '${escapeHtml(item.name)}', ${Boolean(item.isPreset)})" title="Прибрати">×</button>
+                    </div>
+                    <div class="media-name">${escapeHtml(item.name)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div class="empty-gallery">Немає медіа для цього дня. Натисни «+ Додати фото / відео», щоб відкрити файли з пристрою.</div>
+            `}
+
+            <div class="card-footer">
+              <div class="nav-group">
+                <button class="btn-nav" onclick="selectDay(${day.id - 1})" ${day.id === 1 ? 'disabled' : ''}>← Назад</button>
+                <button class="btn-nav" onclick="selectDay(${day.id + 1})" ${day.id === 5 ? 'disabled' : ''}>Далее →</button>
+              </div>
+              <button class="btn-nav" onclick="exportStory()">⬇️ Скачать историю (.txt)</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function handleMediaError(el, dayId, name) {
+      const parent = el.closest(".media-item");
+      if (!parent || parent.querySelector(".missing-note")) return;
+      el.style.display = "none";
+      const note = document.createElement("div");
+      note.className = "missing-note";
+      note.style.cssText = "padding:14px;font-size:12px;color:#cbd5e1;display:flex;align-items:center;height:100%;text-align:center;";
+      note.textContent = `Файл "${name}" не знайдено поруч з HTML. Натисни «+ Додати фото / відео», щоб відкрити його напряму.`;
+      parent.appendChild(note);
+    }
+
+    function openLightbox(dayId, index) {
+      const item = getDayMedia(dayId)[index];
+      if (!item) return;
+      const box = document.getElementById("lightbox-content");
+      box.innerHTML = item.type === "video"
+        ? `<video src="${item.src}" controls autoplay playsinline></video>`
+        : `<img src="${item.src}" alt="${escapeHtml(item.name)}" />`;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox(e) {
+      if (e && e.target.id !== "lightbox") return;
+      const box = document.getElementById("lightbox-content");
+      const vid = box.querySelector("video");
+      if (vid) vid.pause();
+      box.innerHTML = "";
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function addMedia(event, dayId) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        sessionMediaByDay[dayId].push({
+          id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type: file.type.startsWith("video/") ? "video" : "image",
+          src: url,
+          name: file.name,
+          isPreset: false
+        });
+      });
+      event.target.value = "";
+      renderCard();
+    }
+
+    function removeMedia(dayId, id, name, isPreset) {
+      if (isPreset) {
+        hiddenPresets[dayId] = hiddenPresets[dayId] || [];
+        if (!hiddenPresets[dayId].includes(name)) hiddenPresets[dayId].push(name);
+        localStorage.setItem("itfriend_hidden_presets", JSON.stringify(hiddenPresets));
+      } else {
+        sessionMediaByDay[dayId] = (sessionMediaByDay[dayId] || []).filter(m => m.id !== id);
+      }
+      renderCard();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function selectDay(id) {
+      if (id < 1 || id > 5) return;
+      currentDay = id;
+      renderNav();
+      renderCard();
+    }
+
+    function saveDay5() {
+      const title = document.getElementById("day5-title").value.trim() || "Финал поездки";
+      const text = document.getElementById("day5-text").value.trim();
+      savedDay5 = { title, text };
+      localStorage.setItem("itfriend_day5", JSON.stringify(savedDay5));
+      document.getElementById("saved-msg").textContent = "Сохранено!";
+      setTimeout(() => {
+        const el = document.getElementById("saved-msg");
+        if (el) el.textContent = "";
+      }, 2000);
+    }
+
+    function exportStory() {
+      const lines = ["МОЁ ПУТЕШЕСТВИЕ В ЛАГЕРЕ IT FRIEND", "==================================", ""];
+      defaultDays.forEach(d => {
+        const title = (d.editable && savedDay5?.title) ? savedDay5.title : d.title;
+        const text = (d.editable && savedDay5?.text) ? savedDay5.text : (d.text || "(пока не заполнено)");
+        lines.push(`${d.label}: ${title}`, text, "");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "IT_Friend_Story.txt";
+      a.click();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeLightbox();
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") selectDay(currentDay + 1);
+      if (e.key === "ArrowLeft") selectDay(currentDay - 1);
+    });
+
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      resizeCanvas();
+      flakes = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.6 + 0.8,
+        speed: Math.random() * 0.9 + 0.3,
+        drift: Math.random() * 0.6 - 0.3,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach(f => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+        ctx.fill();
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    initSnow();
+    drawSnow();
+    renderNav();
+    renderCard();
+  </script>
+</body>
+</html>
